@@ -420,12 +420,12 @@ function tabs(){const b=(k,n,c,on)=>`<button data-${k} class="${c} ${on?'on':''}
  const VN={today:'Today',cal:'Calendar',rep:'Report',items:'Item-wise',maid:'Maid salary',milk:'Milk',panch:'Panchang'};document.getElementById('ttl').textContent=view==='misc'?'More (Settings)':`${W()} · ${VN[view]}`;
  document.getElementById('tabs').innerHTML='<h4>Ghar Ka Khata</h4>'+b('mode="ex"','Expense','ex',mode==='ex')+b('mode="in"','Income','inc',mode==='in')+b('view="today"','Today','',view==='today')+b('view="cal"','Calendar','',view==='cal')+b('view="rep"','Report','',view==='rep')+b('view="items"','Item-wise','',view==='items')+b('view="panch"','Panchang','',view==='panch')+b('view="milk"','Milk','',view==='milk')+b('view="maid"','Maid salary','',view==='maid')+b('view="misc"','More (Settings)','',view==='misc');
  document.getElementById('app').classList.toggle('in',mode==='in');
- const mt=month(mKey(ymd(cur)));document.getElementById('bd').textContent=view==='misc'?'':`Month: ${rs(mode==='ex'?mt.ex:mt.inc)}`;
+ const mt=month(mKey(ymd(cur)));document.getElementById('bd').textContent=view==='misc'?'':`Month: ${rs(mode==='ex'&&who?S.e.filter(x=>x.t==='ex'&&x.d.slice(0,7)===mKey(ymd(cur))&&(!x.by||x.by===who)).reduce((a,x)=>a+(+x.amt||0),0):(mode==='ex'?mt.ex:mt.inc))}`;
  const wb=document.getElementById('whoBtn');wb.hidden=!(view==='today'&&mode==='ex');wb.textContent=who+' ▾';if(wb.hidden)document.getElementById('whoPop').hidden=true}
 function drawWho(){const p=document.getElementById('whoPop'),wb=document.getElementById('whoBtn');p.innerHTML=(S.set.who||[]).map(n=>`<button data-who="${esc(n)}" class="${who===n?'on':''}">${esc(n)}</button>`).join('')+`<div class="wadd"><input id="whoNew" placeholder="New name" autocomplete="off"><button id="whoAdd" aria-label="Add name">+</button></div>`;const r=wb.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.left=Math.max(8,Math.min(r.left,innerWidth-206))+'px'}
 
 function today(){
- const d=ymd(cur),L=S.e.filter(x=>x.d===d&&x.t===mode),m=month(mKey(d)),lim=+S.set.limit||0;
+ const mine=x=>!x.by||!who||x.by===who,d=ymd(cur),L=S.e.filter(x=>x.d===d&&x.t===mode&&mine(x)),m=month(mKey(d)),lim=+S.set.limit||0;
  v.innerHTML=head(`${MON[cur.getMonth()]} ${pad(cur.getDate())}, ${cur.getFullYear()}`,DAY[cur.getDay()],'data-dd="-1"','data-dd="1"')
  +`<div class="lbl">${W()}<b class="${mode==='ex'?'ex':''}">${rs(sum(L))}</b></div>
  ${mode==='ex'&&lim&&m.ex>lim?`<div class="warn">This month's limit of ${rs(lim)} is crossed</div>`:''}
@@ -771,7 +771,7 @@ const lock=document.getElementById('lock');
  $l('famOk').onclick=async()=>{const c=($l('famIn').value||'').replace(/\D/g,'');if(c.length!==6){fm('Enter the 6-digit code',true);return}if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Checking…');try{if(await KS.join(c)){$l('famJ').hidden=true;famOn(c);fm('Joined. Family data will come in now')}else fm('No family with this code',true)}catch(e){fm('Could not check. Check internet',true)}};
  window.famDraw=famDraw;famDraw();
  window.lgOpen=open;open()}
-window.gkS=()=>S;window.gkSaved=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(lock.hidden)render()};
+window.gkS=()=>S;window.gkSaved=()=>{try{S.set.who=S.set.who||[];S.e.forEach(x=>{if(x.by&&!S.set.who.includes(x.by))S.set.who.push(x.by)})}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(lock.hidden)render()};
 render();
 }
 </script>
