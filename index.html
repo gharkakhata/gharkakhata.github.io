@@ -314,6 +314,13 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 .lg-msg.err{color:#b91c1c}
 .lg-go{width:100%;min-height:52px;border:0;border-radius:14px;background:linear-gradient(135deg,#ea580c,#b91c1c);color:#fff;font-weight:800;font-size:20px;cursor:pointer;box-shadow:0 10px 20px #b91c1c44}
 .lg-ft{font-size:13px;color:#7a4a22;margin:0}
+.lg-fb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lg-f1,.lg-f2{min-height:48px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer}
+.lg-f1{border:0;background:#c2410c;color:#fff}
+.lg-f2{border:1.5px solid #c2410c;background:#fff8f0;color:#c2410c}
+.lg-code{background:#fff1e6;border-radius:12px;padding:10px;text-align:center;display:grid;gap:2px}
+.lg-code span{font-size:13px;color:#7a4a22}
+.lg-code b{font-weight:800;font-size:30px;letter-spacing:6px;color:#9a1b12}
 .lock>div{display:grid;gap:10px;width:min(280px,90vw);text-align:center}
 </style>
 <div class="app" id="app">
@@ -335,7 +342,12 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 <div class="lg-lbl" id="lgPl">Enter your 4-digit PIN</div><div class="lg-dots" id="lgDots"><i></i><i></i><i></i><i></i></div>
 <div class="lg-pad" id="lgPad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button class="x" data-k="c">Clear</button><button>0</button><button class="x" data-k="b" aria-label="Delete">⌫</button></div>
 <div class="lg-msg" id="lgMsg" role="status"></div><button class="lg-go" id="lgGo">Start</button></section>
-<p class="lg-ft">Your account stays only on your phone</p></div></div>
+<section class="lg-card" id="lgFam"><div class="lg-lbl">Family (परिवार)</div>
+<div class="lg-fb" id="lgFb"><button id="famNew" class="lg-f1">+ New family</button><button id="famJoin" class="lg-f2">Join with code</button></div>
+<div class="lg-add" id="famJ" hidden><input id="famIn" inputmode="numeric" maxlength="6" placeholder="6-digit family code" aria-label="Family code"><button id="famOk" aria-label="Join">✓</button></div>
+<div class="lg-code" id="famBox" hidden><span>आपका परिवार कोड</span><b id="famCode"></b><span>ये कोड मम्मी या घर के दूसरे लोगों के फ़ोन में डालें, सबका हिसाब जुड़ जाएगा</span></div>
+<div class="lg-msg" id="famMsg" role="status"></div></section>
+<p class="lg-ft" id="lgFt">Your account stays only on your phone</p></div></div>
 
 <script>
 {
@@ -363,7 +375,7 @@ function seed(){const E=(d,t,det,amt,via)=>({id:uid(),d,t,det,amt,via});return {
  set:{fixed:[],pnb:0,pnbNow:0,save:0,limit:0,carry:{},c:'green',pin:'',owners:['Self','Wife','Children']},demo:true}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.e)S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{try{window.KS&&S.set.fam&&KS.sync()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 if(!S.set.finDone){S.set.fin=[];S.set.fixed=[];if(S.demo)S.e=S.e.filter(x=>!(x.t==='in'&&['Shop household money','Interest'].includes(x.det)));S.set.finDone=1;save()}
 if(!S.set.mintDone){S.set.c='mint';S.set.mintDone=1;save()}
 if(!S.set.nm2){const mp={'Shop household money':'Monthly salary','दुकान से घर खर्च':'Monthly salary','ब्याज':'Interest','राहुल का खाता':'Rahul account','मम्मी का खाता':'Mummy account','रेनू':'Renu'};(S.set.fin||[]).forEach(f=>f.n=mp[f.n]||f.n);(S.set.fixed||[]).forEach(f=>f.n=mp[f.n]||f.n);S.set.nm2=1;save()}
@@ -749,9 +761,45 @@ const lock=document.getElementById('lock');
  $l('lgGo').onclick=()=>{const u=U().find(x=>x.n===sel);if(!u){m(U().length?'Tap your name first':'Type your name and press + first',true);return}if(pin.length<4){m('Enter the 4-digit PIN first',true);return}
   if(!u.pin)u.pin=pin;else if(u.pin!==pin){pin='';dots();m('Wrong PIN, try again',true);return}
   who=u.n;S.set.lastWho=who;S.set.who=U().map(x=>x.n);save();lock.hidden=true;render()};
+ const famDraw=()=>{const c=S.set.fam;$l('lgFb').hidden=!!c;$l('famBox').hidden=!c;if(c)$l('famCode').textContent=c.slice(0,3)+' '+c.slice(3);$l('lgFt').textContent=c?'Family account stays in sync on every phone':'Your account stays only on your phone'};
+ const fm=(t,e)=>{$l('famMsg').textContent=t;$l('famMsg').classList.toggle('err',!!e)};
+ const famOn=c=>{S.set.fam=c;save();famDraw();if(window.KS)KS.start(c)};
+ $l('famNew').onclick=async()=>{if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Making family…');try{famOn(await KS.create());fm('Family made. Share this code')}catch(e){fm('Could not make family. Check internet',true)}};
+ $l('famJoin').onclick=()=>{$l('famJ').hidden=false;$l('famIn').focus()};
+ $l('famOk').onclick=async()=>{const c=($l('famIn').value||'').replace(/\D/g,'');if(c.length!==6){fm('Enter the 6-digit code',true);return}if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Checking…');try{if(await KS.join(c)){$l('famJ').hidden=true;famOn(c);fm('Joined. Family data will come in now')}else fm('No family with this code',true)}catch(e){fm('Could not check. Check internet',true)}};
+ window.famDraw=famDraw;famDraw();
  window.lgOpen=open;open()}
+window.gkS=()=>S;window.gkSaved=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(lock.hidden)render()};
 render();
 }
+</script>
+<script type="module">
+const CFG={"apiKey":"AIzaSyBRlQboBvV1TUClvhJafm7rrNApyCUH1wc","authDomain":"gharkakhata-39f62.firebaseapp.com","projectId":"gharkakhata-39f62","storageBucket":"gharkakhata-39f62.firebasestorage.app","messagingSenderId":"453473224815","appId":"1:453473224815:web:b41805a065e58c6bc3659a"};
+const V='https://www.gstatic.com/firebasejs/10.12.0/';
+try{
+const {initializeApp}=await import(V+'firebase-app.js'),A=await import(V+'firebase-auth.js'),F=await import(V+'firebase-firestore.js');
+const app=initializeApp(CFG),auth=A.getAuth(app),db=F.getFirestore(app);
+const ready=new Promise(r=>A.onAuthStateChanged(auth,u=>{if(u)r(u)}));A.signInAnonymously(auth).catch(e=>console.warn('auth',e));
+const st=o=>JSON.stringify(Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}));
+const clean=x=>{const o={};for(const k in x)if(k!=='img'&&x[k]!==undefined)o[k]=x[k];o.id=String(x.id);return o};
+let unsub=null,last=new Map(),fam=null,first=false;
+const KS={
+ async create(){await ready;let c;for(let i=0;i<6;i++){c=String(Math.floor(100000+Math.random()*900000));if(!(await F.getDoc(F.doc(db,'fam',c))).exists())break}await F.setDoc(F.doc(db,'fam',c),{at:Date.now()});return c},
+ async join(c){await ready;return (await F.getDoc(F.doc(db,'fam',c))).exists()},
+ async start(c){await ready;if(unsub)unsub();fam=c;last=new Map();first=false;
+  unsub=F.onSnapshot(F.collection(db,'fam',c,'e'),snap=>{const S=window.gkS();let ch=false;
+   snap.docChanges().forEach(d=>{const id=d.doc.id;
+    if(d.type==='removed'){last.delete(id);if(S.e.some(x=>String(x.id)===id)){S.e=S.e.filter(x=>String(x.id)!==id);ch=true}return}
+    const v=d.doc.data(),sv=st(v);last.set(id,sv);const i=S.e.findIndex(x=>String(x.id)===id);
+    if(i<0||st(clean(S.e[i]))!==sv){const nv={...v};if(i>=0&&S.e[i].img)nv.img=S.e[i].img;if(i>=0)S.e[i]=nv;else S.e.push(nv);ch=true}});
+   if(!first){first=true;KS.sync()}
+   if(ch)window.gkSaved()},e=>console.warn('sync',e))},
+ sync(){if(!fam||!first)return;const S=window.gkS(),now=new Set();
+  S.e.forEach(x=>{const o=clean(x),id=o.id,so=st(o);now.add(id);if(last.get(id)!==so){last.set(id,so);F.setDoc(F.doc(db,'fam',fam,'e',id),o).catch(e=>console.warn(e))}});
+  [...last.keys()].forEach(id=>{if(!now.has(id)){last.delete(id);F.deleteDoc(F.doc(db,'fam',fam,'e',id)).catch(e=>console.warn(e))}})}
+};
+window.KS=KS;const S0=window.gkS&&window.gkS();if(S0&&S0.set.fam)KS.start(S0.set.fam);
+}catch(e){console.warn('firebase off',e)}
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
