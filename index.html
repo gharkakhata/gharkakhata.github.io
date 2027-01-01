@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
+#tabs button.lgout,.lgout{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;background:#fee2e2!important;color:#b91c1c!important;border:1px solid #fca5a5!important;font-weight:700}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:16px!important}
 
@@ -304,6 +305,9 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 .lg-who button i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:14px}
 .lg-who button.on{border-color:#c2410c;background:#fff1e6;box-shadow:0 0 0 2px #c2410c33}
 .lg-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.lg-mob{grid-template-columns:auto minmax(0,1fr)}
+.lg-cc{align-self:center;font-weight:700;color:#7a4a22;padding:0 4px}
+.lg-nm{font-size:16px;padding:10px 12px;border:1.5px solid #f3d3b3;border-radius:12px;background:#fff8f0;color:#2a1608;min-width:0}
 .lg-add input{font-size:16px;padding:10px 12px;border:1.5px solid #f3d3b3;border-radius:12px;background:#fff8f0;color:#2a1608;min-width:0}
 .lg-add button{border:0;border-radius:50%;width:46px;height:46px;background:#c2410c;color:#fff;font-size:28px;line-height:1;padding:0;cursor:pointer}
 .lg-dots{display:flex;justify-content:center;gap:14px}
@@ -324,6 +328,8 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 .lg-code span{font-size:13px;color:#7a4a22}
 .lg-code b{font-weight:800;font-size:30px;letter-spacing:6px;color:#9a1b12}
 .lg-code.hid span{display:none}
+.lg-mem{font-size:14px;color:#2a1608;background:#fff8f0;border:1px solid #f3d3b3;border-radius:12px;padding:8px 10px}
+.lg-mem b{color:#9a1b12}
 .lg-code.hid b{font-size:18px;letter-spacing:0;color:#1b7f3b}
 .lock>div{display:grid;gap:10px;width:min(280px,90vw);text-align:center}
 </style>
@@ -341,16 +347,17 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 <h1 class="lg-h">Ghar Ka Khata</h1><div class="lg-hi">घर का खाता</div>
 <p class="lg-sl">हर रुपये का हिसाब, घर में खुशहाली<span>रोज़ का खर्च लिखो, महीने का पूरा हिसाब अपने-आप</span></p>
 <div class="lg-chips"><span>Daily expense</span><span>Monthly report</span><span>Milk account</span><span>Panchang</span></div>
-<section class="lg-card"><div class="lg-lbl">Name</div><div class="lg-who" id="lgWho"></div>
-<div class="lg-add"><input id="lgNm" placeholder="Name" autocomplete="off" aria-label="Name"><button id="lgAdd" aria-label="Add name">+</button></div>
-<div class="lg-lbl" id="lgPl">Enter your 4-digit PIN</div><div class="lg-dots" id="lgDots"><i></i><i></i><i></i><i></i></div>
+<section class="lg-card"><div class="lg-lbl">Mobile number</div>
+<div class="lg-add lg-mob"><span class="lg-cc">+91</span><input id="lgMob" inputmode="numeric" maxlength="10" placeholder="Mobile number" autocomplete="tel" aria-label="Mobile number"></div>
+<input id="lgNm" class="lg-nm" placeholder="Your name (first time only)" autocomplete="off" aria-label="Your name">
+<div class="lg-lbl" id="lgPl">Enter your 6-digit PIN</div><div class="lg-dots" id="lgDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="lg-pad" id="lgPad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button class="x" data-k="c">Clear</button><button>0</button><button class="x" data-k="b" aria-label="Delete">⌫</button></div>
-<div class="lg-msg" id="lgMsg" role="status"></div><button class="lg-go" id="lgGo">Start</button></section>
+<div class="lg-msg" id="lgMsg" role="status"></div><button class="lg-go" id="lgGo">Login</button></section>
 <section class="lg-card" id="lgFam"><div class="lg-lbl">Family (परिवार)</div>
 <div class="lg-fb" id="lgFb"><button id="famNew" class="lg-f1">+ New family</button><button id="famJoin" class="lg-f2">Join with code</button></div>
 <div class="lg-add" id="famJ" hidden><input id="famIn" inputmode="numeric" maxlength="6" placeholder="6-digit family code" aria-label="Family code"><button id="famOk" aria-label="Join">✓</button></div>
 <div class="lg-code" id="famBox" hidden><span>आपका परिवार कोड</span><b id="famCode"></b><span>ये कोड मम्मी या घर के दूसरे लोगों के फ़ोन में डालें, सबका हिसाब जुड़ जाएगा</span><button id="famEye" class="lg-f2" style="min-height:40px;margin-top:6px">Show code</button></div>
-<div class="lg-msg" id="famMsg" role="status"></div></section>
+<div class="lg-mem" id="famMem" hidden></div><div class="lg-msg" id="famMsg" role="status"></div></section>
 <p class="lg-ft" id="lgFt">Your account stays only on your phone</p></div></div>
 
 <script>
@@ -420,7 +427,7 @@ function tr(){if(S.set.lang!=='hi')return;const w=document.createTreeWalker(docu
 
 function tabs(){const b=(k,n,c,on)=>`<button data-${k} class="${c} ${on?'on':''}">${n}</button>`;
  const VN={today:'Today',cal:'Calendar',rep:'Report',items:'Item-wise',maid:'Maid salary',milk:'Milk',panch:'Panchang'};document.getElementById('ttl').textContent=view==='misc'?'More (Settings)':`${W()} · ${VN[view]}`;
- document.getElementById('tabs').innerHTML='<h4>Ghar Ka Khata</h4>'+b('mode="ex"','Expense','ex',mode==='ex')+b('mode="in"','Income','inc',mode==='in')+b('view="today"','Today','',view==='today')+b('view="cal"','Calendar','',view==='cal')+b('view="rep"','Report','',view==='rep')+b('view="items"','Item-wise','',view==='items')+b('view="panch"','Panchang','',view==='panch')+b('view="milk"','Milk','',view==='milk')+b('view="maid"','Maid salary','',view==='maid')+b('view="misc"','More (Settings)','',view==='misc');
+ document.getElementById('tabs').innerHTML='<h4>Ghar Ka Khata</h4>'+b('mode="ex"','Expense','ex',mode==='ex')+b('mode="in"','Income','inc',mode==='in')+b('view="today"','Today','',view==='today')+b('view="cal"','Calendar','',view==='cal')+b('view="rep"','Report','',view==='rep')+b('view="items"','Item-wise','',view==='items')+b('view="panch"','Panchang','',view==='panch')+b('view="milk"','Milk','',view==='milk')+b('view="maid"','Maid salary','',view==='maid')+b('view="misc"','More (Settings)','',view==='misc')+`<button data-logout="1" class="lgout"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Logout${who?' ('+esc(who)+')':''}</button>`;
  document.getElementById('app').classList.toggle('in',mode==='in');
  const mt=month(mKey(ymd(cur)));document.getElementById('bd').textContent=view==='misc'?'':`Month: ${rs(mode==='ex'?mt.ex-(who?S.e.filter(x=>x.t==='ex'&&x.d.slice(0,7)===mKey(ymd(cur))&&x.by&&x.by!==who).reduce((a,x)=>a+(+x.amt||0),0):0):mt.inc)}`;
  const wb=document.getElementById('whoBtn');wb.hidden=!(view==='today'&&mode==='ex');wb.textContent=who+' ▾';if(wb.hidden)document.getElementById('whoPop').hidden=true}
@@ -695,7 +702,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest
   else if(k==='bk'){const t=JSON.stringify(S),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ghar-khata-backup-'+ymd(new Date())+'.json';a.click();navigator.clipboard?.writeText(t).catch(()=>{});msg(box('Backup file made and copied. Send it to yourself on WhatsApp.'))}
   else if(k==='rs')document.getElementById('rf').click();
   else if(k==='xls'){const rows=[['Date','Type','Detail','Amount','Cash/Account']].concat(S.e.slice().sort((a,b)=>a.d<b.d?-1:1).map(x=>[x.d,x.t==='ex'?'Expense':'Income',x.det,x.amt,x.via])),t='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='ghar-khata.csv';a.click();msg(box('Excel file (CSV) made.'))}
-  else if(k==='pin')msg(box(`<h3>Passcode</h3><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="s_pin" type="password" inputmode="numeric" placeholder="New 4-digit PIN"><button class="gbtn" id="setPin">Set</button></div><p class="hint">Changes the PIN of ${esc(who)}</p>${S.set.fam?`<p style="margin:10px 0 0">Family code: <b style="font-size:20px;letter-spacing:3px">${S.set.fam.slice(0,3)} ${S.set.fam.slice(3)}</b></p><p class="hint">Give it only to family. Whoever has it can see the family account.</p>`:''}<button class="gbtn" id="lockNow" style="margin-top:8px">Lock / switch user</button>`));
+  else if(k==='pin')msg(box(`<h3>Passcode</h3><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="s_pin" type="password" inputmode="numeric" placeholder="New 4-digit PIN"><button class="gbtn" id="setPin">Set</button></div><p class="hint">Changes the PIN of ${esc(who)}</p>${S.set.fam?`<p style="margin:10px 0 0">Family code: <b style="font-size:20px;letter-spacing:3px">${S.set.fam.slice(0,3)} ${S.set.fam.slice(3)}</b></p><p class="hint">Give it only to family. Whoever has it can see the family account.</p>`:''}<button class="gbtn" id="lockNow" style="margin-top:8px">Logout</button>`));
   else if(k==='theme')msg(box(`<h3>Theme</h3><div class="chips">${[['dsaffron','Deep saffron'],['mint','Mint (white)'],['green','Green'],['royal','Royal blue'],['pink','Purple-pink'],['saffron','Saffron'],['teal','Teal']].map(([c,n])=>`<button data-c="${c}" class="${S.set.c===c?'on':''}">${n}</button>`).join('')}</div><label style="grid-template-columns:auto 64px;align-items:center;gap:10px;font-size:16px">Pick your own colour<input type="color" id="cc" value="${S.set.cc||'#6a9440'}" style="height:44px;padding:2px"></label><h3 style="margin-top:12px">Day / Night</h3><div class="chips">${[['light','Day'],['dark','Night'],['auto','Auto']].map(([k,n])=>`<button data-dm="${k}" class="${(S.set.dm||'auto')===k?'on':''}">${n}</button>`).join('')}</div>`))}
  else if(b.id==='vclose')document.getElementById('view').hidden=true;
  else if(b.id==='camBtn')document.getElementById('cam').click();
@@ -714,6 +721,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest
  else if(b.id==='addFx'){S.set.fixed.push({n:'New',a:0});save();render()}
  else if(b.id==='setPin'){const v=document.getElementById('s_pin').value.trim(),u=(S.set.users||[]).find(x=>x.n===who);if(!/^\d{4}$/.test(v)){msg(box('PIN must be 4 digits.'));return}if(u){u.pin=v;save();msg(box('New PIN set for '+esc(who)+'.'))}}
  else if(b.id==='lockNow'){lgOpen()}
+ else if(d.logout){drw.hidden=true;lgOpen()}
  else if(b.id==='resetAll'){if(!rsAsk){rsAsk=true;render();return}try{localStorage.setItem(KEY+'_before_reset',JSON.stringify(S))}catch(e){}S.e=[];S.inv=[];S.bal={};S.notes={};['carry','mq','abs','msv','hideL','fam','syncIds'].forEach(k=>delete S.set[k]);S.demo=false;rsAsk=false;try{famDraw()}catch(e){}save();sub=null;view='today';render()}
  else if(b.id==='clr'){S.e=[];S.inv=[];S.set.carry={};S.set.pnbNow=S.set.pnb;S.demo=false;save();sub=null;render()}
  else if(b.id==='mic'){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!entry){entry=true;render()}if(!R){note='Mic does not work here; it will work when the app is opened from GitHub. Type it for now.';render();return}
@@ -753,27 +761,32 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='det'||e.target.id==='amt'))document.getElementById('saveE')?.click();if(e.key==='Enter'&&e.target.id==='flt')document.getElementById('fFind')?.click()});
 
 const lock=document.getElementById('lock');
-{const U=()=>S.set.users||(S.set.users=[]),COL=['#c2410c','#8b1a1a','#15803d','#1d4ed8','#7c3aed','#b45309'];let sel=S.set.lastWho&&U().some(u=>u.n===S.set.lastWho)?S.set.lastWho:'',pin='';
+{let pin='';
  const $l=id=>document.getElementById(id),m=(t,e)=>{$l('lgMsg').textContent=t;$l('lgMsg').classList.toggle('err',!!e)};
  const dots=()=>document.querySelectorAll('#lgDots i').forEach((d,i)=>d.classList.toggle('f',i<pin.length));
- const draw=()=>{$l('lgWho').innerHTML=U().map((u,i)=>`<button data-u="${i}" class="${u.n===sel?'on':''}"><i style="background:${COL[i%COL.length]}">${esc((u.n.trim()[0]||'?').toUpperCase())}</i>${esc(u.n)}</button>`).join('');const u=U().find(x=>x.n===sel);$l('lgPl').textContent=u&&!u.pin?'Make a new 4-digit PIN for '+u.n:'Enter your 4-digit PIN'};
- const open=()=>{pin='';dots();draw();m(U().length?'Tap your name, then enter PIN':'Type your name and press +');lock.hidden=false};
- $l('lgWho').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=U()[+b.dataset.u].n;pin='';dots();draw();m(sel+' selected, now enter PIN')};
- $l('lgAdd').onclick=()=>{const n=$l('lgNm').value.trim();if(!n){m('Type a name first',true);return}if(!U().some(u=>u.n===n))U().push({n,pin:''});sel=n;$l('lgNm').value='';pin='';dots();draw();save();m(n+' added. Now make a 4-digit PIN')};
- $l('lgNm').onkeydown=e=>{if(e.key==='Enter')$l('lgAdd').click()};
- $l('lgPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='c')pin='';else if(k==='b')pin=pin.slice(0,-1);else if(pin.length<4)pin+=b.textContent;dots();if(pin.length===4)m('PIN done, now press Start')};
- $l('lgGo').onclick=()=>{const u=U().find(x=>x.n===sel);if(!u){m(U().length?'Tap your name first':'Type your name and press + first',true);return}if(pin.length<4){m('Enter the 4-digit PIN first',true);return}
-  if(!u.pin)u.pin=pin;else if(u.pin!==pin){pin='';dots();m('Wrong PIN, try again',true);return}
-  who=u.n;S.set.lastWho=who;S.set.sess=who;S.set.who=[...new Set([...U().map(x=>x.n),...(S.set.who||[])])];save();lock.hidden=true;render()};
- let famShow=false;const famDraw=()=>{const c=S.set.fam;$l('lgFb').hidden=!!c;$l('famBox').hidden=!c;if(c){$l('famCode').textContent=famShow?c.slice(0,3)+' '+c.slice(3):'Family joined ✓';$l('famBox').classList.toggle('hid',!famShow);$l('famEye').textContent=famShow?'Hide code':'Show code'}$l('lgFt').textContent=c?'Family account stays in sync on every phone':'Your account stays only on your phone'};
+ const open=()=>{pin='';dots();$l('lgMob').value=S.set.mob||'';m(S.set.mob?'Enter your 6-digit PIN':'New here? Type number, name and a new PIN');lock.hidden=false};
+ $l('lgPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='c')pin='';else if(k==='b')pin=pin.slice(0,-1);else if(pin.length<6)pin+=b.textContent;dots();if(pin.length===6)m('PIN done, now press Login')};
+ $l('lgGo').onclick=async()=>{const mob=($l('lgMob').value||'').replace(/\D/g,'').slice(-10),nm=$l('lgNm').value.trim();
+  if(mob.length!==10){m('Enter your 10-digit mobile number',true);return}
+  if(pin.length<6){m('Enter the 6-digit PIN',true);return}
+  if(!window.KS){m('Internet needed to login. Check net and try again',true);return}
+  m('Please wait…');$l('lgGo').disabled=true;
+  try{const r=await KS.login(mob,pin,nm);
+   if(S.set.uid&&S.set.uid!==r.uid){try{localStorage.setItem(KEY+'_other_'+S.set.uid,JSON.stringify(S))}catch(e){}S.e=[];S.inv=[];S.bal={};S.notes={};['carry','mq','abs','msv','hideL','milk','staff','fam','syncIds','famPend'].forEach(k=>delete S.set[k]);S.set.who=[]}
+   S.set.uid=r.uid;S.set.mob=mob;who=r.name;S.set.lastWho=who;S.set.sess=who;S.set.who=[...new Set([who,...(S.set.who||[])])];
+   if(S.set.famPend&&S.set.fam)await KS.setFam(S.set.fam);else if(r.fam)S.set.fam=r.fam;else{S.set.fam=S.set.fam||('u'+r.uid);await KS.setFam(S.set.fam)}
+   delete S.set.famPend;save();lock.hidden=true;$l('lgNm').value='';pin='';dots();famDraw();KS.start(S.set.fam).then(()=>KS.member(who));render()
+  }catch(e){pin='';dots();m(e&&e.msg||'Login failed. Check internet',true)}finally{$l('lgGo').disabled=false}};
+ let famShow=false;const famDraw=()=>{const c=/^\d{6}$/.test(S.set.fam||'')?S.set.fam:'';$l('lgFb').hidden=!!c;$l('famBox').hidden=!c;if(c){$l('famCode').textContent=famShow?c.slice(0,3)+' '+c.slice(3):'Family joined ✓';$l('famBox').classList.toggle('hid',!famShow);$l('famEye').textContent=famShow?'Hide code':'Show code'}$l('lgFt').textContent='Login on any phone with your number and PIN'};
  const fm=(t,e)=>{$l('famMsg').textContent=t;$l('famMsg').classList.toggle('err',!!e)};
- const famOn=c=>{S.set.fam=c;save();famDraw();if(window.KS)KS.start(c)};
+ const famOn=c=>{S.set.fam=c;if(!S.set.sess)S.set.famPend=1;save();famDraw();if(window.KS&&S.set.sess){KS.setFam(c);KS.start(c).then(()=>KS.member(who))}};
  $l('famNew').onclick=async()=>{if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Making family…');try{famShow=true;famOn(await KS.create());fm('Family made. Note this code. Later you can see it in More › Passcode')}catch(e){fm('Could not make family. Check internet',true)}};
  $l('famEye').onclick=()=>{famShow=!famShow;famDraw()};
  $l('famJoin').onclick=()=>{$l('famJ').hidden=false;$l('famIn').focus()};
  $l('famOk').onclick=async()=>{const c=($l('famIn').value||'').replace(/\D/g,'');if(c.length!==6){fm('Enter the 6-digit code',true);return}if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Checking…');try{if(await KS.join(c)){$l('famJ').hidden=true;famOn(c);fm('Joined. Family data will come in now')}else fm('No family with this code',true)}catch(e){fm('Could not check. Check internet',true)}};
+ window.famMemDraw=L=>{const e=$l('famMem');if(!/^\d{6}$/.test(S.set.fam||'')||!L||!L.length){e.hidden=true;return}e.hidden=false;e.innerHTML=`Family members: <b>${L.length}</b><br>`+L.map(esc).join(', ')};
  window.famDraw=famDraw;famDraw();
- window.lgOpen=()=>{delete S.set.sess;famShow=false;famDraw();save();open()};if(S.set.sess&&U().some(u=>u.n===S.set.sess&&u.pin)){who=S.set.sess}else open()}
+ window.lgOpen=()=>{delete S.set.sess;famShow=false;famDraw();save();try{window.KS&&KS.logout()}catch(e){}open()};if(S.set.sess&&S.set.uid){who=S.set.sess}else open()}
 window.gkS=()=>S;window.gkSaved=()=>{try{S.set.who=S.set.who||[];S.e.forEach(x=>{if(x.by&&!S.set.who.includes(x.by))S.set.who.push(x.by)})}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(lock.hidden)render()};
 render();
 }
@@ -784,15 +797,29 @@ const V='https://www.gstatic.com/firebasejs/10.12.0/';
 try{
 const {initializeApp}=await import(V+'firebase-app.js'),A=await import(V+'firebase-auth.js'),F=await import(V+'firebase-firestore.js');
 const app=initializeApp(CFG),auth=A.getAuth(app),db=F.getFirestore(app);
-const ready=new Promise(r=>A.onAuthStateChanged(auth,u=>{if(u)r(u)}));A.signInAnonymously(auth).catch(e=>console.warn('auth',e));
+const ready=new Promise(r=>A.onAuthStateChanged(auth,u=>{if(u)r(u);else A.signInAnonymously(auth).catch(e=>console.warn('auth',e))}));
 const st=o=>JSON.stringify(Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}));
 const clean=x=>{const o={};for(const k in x)if(k!=='img'&&x[k]!==undefined)o[k]=x[k];o.id=String(x.id);return o};
-let unsub=null,unsub2=null,last=new Map(),fam=null,first=false,first2=false,lastSh='';
+let unsub=null,unsub2=null,unsub3=null,last=new Map(),fam=null,first=false,first2=false,lastSh='';
 const SK=['milk','mq','staff','abs'];const shOf=S=>{const o={};SK.forEach(k=>{if(S.set[k]!==undefined)o[k]=S.set[k]});return JSON.stringify(o)};
 const KS={
  async create(){await ready;let c;for(let i=0;i<6;i++){c=String(Math.floor(100000+Math.random()*900000));if(!(await F.getDoc(F.doc(db,'fam',c))).exists())break}await F.setDoc(F.doc(db,'fam',c),{at:Date.now()});return c},
  async join(c){await ready;return (await F.getDoc(F.doc(db,'fam',c))).exists()},
- async start(c){await ready;if(unsub)unsub();if(unsub2)unsub2();fam=c;last=new Map();first=false;first2=false;lastSh='';
+ async login(mob,pin,nm){await ready;const em=mob+'@gharkakhata.app';let cr,isNew=false;
+  try{cr=await A.signInWithEmailAndPassword(auth,em,pin)}catch(e){const c=e&&e.code||'';
+   if(c==='auth/operation-not-allowed')throw {msg:'Login is not switched on in Firebase yet'};
+   if(c==='auth/too-many-requests')throw {msg:'Too many tries. Wait a few minutes'};
+   if(c==='auth/network-request-failed')throw {msg:'No internet. Check net and try again'};
+   if(!nm)throw {msg:'Wrong PIN. New here? Also type your name'};
+   try{cr=await A.createUserWithEmailAndPassword(auth,em,pin);isNew=true}catch(e2){const c2=e2&&e2.code||'';if(c2==='auth/email-already-in-use')throw {msg:'Wrong PIN, try again'};if(c2==='auth/operation-not-allowed')throw {msg:'Login is not switched on in Firebase yet'};throw {msg:'Could not make account. Check internet'}}}
+  const uid=cr.user.uid,ud=await F.getDoc(F.doc(db,'users',uid));const d=ud.exists()?ud.data():{};
+  if(isNew||!d.name){d.name=nm||d.name||mob;await F.setDoc(F.doc(db,'users',uid),{name:d.name,mob},{merge:true})}
+  return {uid,name:d.name,fam:d.fam||null}},
+ async setFam(c){await ready;const u=auth.currentUser;if(u&&!u.isAnonymous)await F.setDoc(F.doc(db,'users',u.uid),{fam:c},{merge:true}).catch(e=>console.warn(e))},
+ async logout(){try{await A.signOut(auth)}catch(e){}},
+ async member(n){await ready;if(fam)F.setDoc(F.doc(db,'fam',fam,'m',n.replace(/\//g,'-')),{n,at:Date.now()}).catch(e=>console.warn(e))},
+ async start(c){await ready;if(unsub)unsub();if(unsub2)unsub2();if(unsub3)unsub3();const mem=new Map();
+  unsub3=F.onSnapshot(F.collection(db,'fam',c,'m'),snap=>{snap.docChanges().forEach(d=>{if(d.type==='removed')mem.delete(d.doc.id);else mem.set(d.doc.id,d.doc.data().n)});window.famMemDraw&&window.famMemDraw([...mem.values()])},e=>console.warn('mem',e));fam=c;last=new Map();first=false;first2=false;lastSh='';
   unsub2=F.onSnapshot(F.collection(db,'fam',c,'s'),snap=>{const S=window.gkS();let ch=false;
    snap.docChanges().forEach(d=>{if(d.doc.id!=='shared'||d.type==='removed')return;const v=d.doc.data();const j=v&&v.j;if(j&&j!==shOf(S)){const o=JSON.parse(j);SK.forEach(k=>{if(o[k]!==undefined)S.set[k]=o[k]});ch=true}lastSh=j||''});
    if(!first2){first2=true;KS.sync()}
@@ -809,7 +836,7 @@ const KS={
   S.e.forEach(x=>{const o=clean(x),id=o.id,so=st(o);now.add(id);if(last.get(id)!==so){last.set(id,so);F.setDoc(F.doc(db,'fam',fam,'e',id),o).catch(e=>console.warn(e))}});
   [...last.keys()].forEach(id=>{if(!now.has(id)){last.delete(id);F.deleteDoc(F.doc(db,'fam',fam,'e',id)).catch(e=>console.warn(e))}});S.set.syncIds=[...last.keys()]}
 };
-window.KS=KS;const S0=window.gkS&&window.gkS();if(S0&&S0.set.fam)KS.start(S0.set.fam);
+window.KS=KS;const S0=window.gkS&&window.gkS();if(S0&&S0.set.fam){KS.start(S0.set.fam).then(()=>{if(S0.set.sess)KS.member(S0.set.sess)})}
 }catch(e){console.warn('firebase off',e)}
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
