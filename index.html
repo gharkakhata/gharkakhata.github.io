@@ -323,6 +323,8 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 .lg-code{background:#fff1e6;border-radius:12px;padding:10px;text-align:center;display:grid;gap:2px}
 .lg-code span{font-size:13px;color:#7a4a22}
 .lg-code b{font-weight:800;font-size:30px;letter-spacing:6px;color:#9a1b12}
+.lg-code.hid span{display:none}
+.lg-code.hid b{font-size:18px;letter-spacing:0;color:#1b7f3b}
 .lock>div{display:grid;gap:10px;width:min(280px,90vw);text-align:center}
 </style>
 <div class="app" id="app">
@@ -347,7 +349,7 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 <section class="lg-card" id="lgFam"><div class="lg-lbl">Family (परिवार)</div>
 <div class="lg-fb" id="lgFb"><button id="famNew" class="lg-f1">+ New family</button><button id="famJoin" class="lg-f2">Join with code</button></div>
 <div class="lg-add" id="famJ" hidden><input id="famIn" inputmode="numeric" maxlength="6" placeholder="6-digit family code" aria-label="Family code"><button id="famOk" aria-label="Join">✓</button></div>
-<div class="lg-code" id="famBox" hidden><span>आपका परिवार कोड</span><b id="famCode"></b><span>ये कोड मम्मी या घर के दूसरे लोगों के फ़ोन में डालें, सबका हिसाब जुड़ जाएगा</span></div>
+<div class="lg-code" id="famBox" hidden><span>आपका परिवार कोड</span><b id="famCode"></b><span>ये कोड मम्मी या घर के दूसरे लोगों के फ़ोन में डालें, सबका हिसाब जुड़ जाएगा</span><button id="famEye" class="lg-f2" style="min-height:40px;margin-top:6px">Show code</button></div>
 <div class="lg-msg" id="famMsg" role="status"></div></section>
 <p class="lg-ft" id="lgFt">Your account stays only on your phone</p></div></div>
 
@@ -693,7 +695,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest
   else if(k==='bk'){const t=JSON.stringify(S),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='ghar-khata-backup-'+ymd(new Date())+'.json';a.click();navigator.clipboard?.writeText(t).catch(()=>{});msg(box('Backup file made and copied. Send it to yourself on WhatsApp.'))}
   else if(k==='rs')document.getElementById('rf').click();
   else if(k==='xls'){const rows=[['Date','Type','Detail','Amount','Cash/Account']].concat(S.e.slice().sort((a,b)=>a.d<b.d?-1:1).map(x=>[x.d,x.t==='ex'?'Expense':'Income',x.det,x.amt,x.via])),t='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='ghar-khata.csv';a.click();msg(box('Excel file (CSV) made.'))}
-  else if(k==='pin')msg(box(`<h3>Passcode</h3><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="s_pin" type="password" inputmode="numeric" placeholder="New 4-digit PIN"><button class="gbtn" id="setPin">Set</button></div><p class="hint">Changes the PIN of ${esc(who)}</p><button class="gbtn" id="lockNow" style="margin-top:8px">Lock / switch user</button>`));
+  else if(k==='pin')msg(box(`<h3>Passcode</h3><div style="display:grid;grid-template-columns:1fr auto;gap:8px"><input id="s_pin" type="password" inputmode="numeric" placeholder="New 4-digit PIN"><button class="gbtn" id="setPin">Set</button></div><p class="hint">Changes the PIN of ${esc(who)}</p>${S.set.fam?`<p style="margin:10px 0 0">Family code: <b style="font-size:20px;letter-spacing:3px">${S.set.fam.slice(0,3)} ${S.set.fam.slice(3)}</b></p><p class="hint">Give it only to family. Whoever has it can see the family account.</p>`:''}<button class="gbtn" id="lockNow" style="margin-top:8px">Lock / switch user</button>`));
   else if(k==='theme')msg(box(`<h3>Theme</h3><div class="chips">${[['dsaffron','Deep saffron'],['mint','Mint (white)'],['green','Green'],['royal','Royal blue'],['pink','Purple-pink'],['saffron','Saffron'],['teal','Teal']].map(([c,n])=>`<button data-c="${c}" class="${S.set.c===c?'on':''}">${n}</button>`).join('')}</div><label style="grid-template-columns:auto 64px;align-items:center;gap:10px;font-size:16px">Pick your own colour<input type="color" id="cc" value="${S.set.cc||'#6a9440'}" style="height:44px;padding:2px"></label><h3 style="margin-top:12px">Day / Night</h3><div class="chips">${[['light','Day'],['dark','Night'],['auto','Auto']].map(([k,n])=>`<button data-dm="${k}" class="${(S.set.dm||'auto')===k?'on':''}">${n}</button>`).join('')}</div>`))}
  else if(b.id==='vclose')document.getElementById('view').hidden=true;
  else if(b.id==='camBtn')document.getElementById('cam').click();
@@ -762,15 +764,16 @@ const lock=document.getElementById('lock');
  $l('lgPad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='c')pin='';else if(k==='b')pin=pin.slice(0,-1);else if(pin.length<4)pin+=b.textContent;dots();if(pin.length===4)m('PIN done, now press Start')};
  $l('lgGo').onclick=()=>{const u=U().find(x=>x.n===sel);if(!u){m(U().length?'Tap your name first':'Type your name and press + first',true);return}if(pin.length<4){m('Enter the 4-digit PIN first',true);return}
   if(!u.pin)u.pin=pin;else if(u.pin!==pin){pin='';dots();m('Wrong PIN, try again',true);return}
-  who=u.n;S.set.lastWho=who;S.set.who=U().map(x=>x.n);save();lock.hidden=true;render()};
- const famDraw=()=>{const c=S.set.fam;$l('lgFb').hidden=!!c;$l('famBox').hidden=!c;if(c)$l('famCode').textContent=c.slice(0,3)+' '+c.slice(3);$l('lgFt').textContent=c?'Family account stays in sync on every phone':'Your account stays only on your phone'};
+  who=u.n;S.set.lastWho=who;S.set.sess=who;S.set.who=[...new Set([...U().map(x=>x.n),...(S.set.who||[])])];save();lock.hidden=true;render()};
+ let famShow=false;const famDraw=()=>{const c=S.set.fam;$l('lgFb').hidden=!!c;$l('famBox').hidden=!c;if(c){$l('famCode').textContent=famShow?c.slice(0,3)+' '+c.slice(3):'Family joined ✓';$l('famBox').classList.toggle('hid',!famShow);$l('famEye').textContent=famShow?'Hide code':'Show code'}$l('lgFt').textContent=c?'Family account stays in sync on every phone':'Your account stays only on your phone'};
  const fm=(t,e)=>{$l('famMsg').textContent=t;$l('famMsg').classList.toggle('err',!!e)};
  const famOn=c=>{S.set.fam=c;save();famDraw();if(window.KS)KS.start(c)};
- $l('famNew').onclick=async()=>{if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Making family…');try{famOn(await KS.create());fm('Family made. Share this code')}catch(e){fm('Could not make family. Check internet',true)}};
+ $l('famNew').onclick=async()=>{if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Making family…');try{famShow=true;famOn(await KS.create());fm('Family made. Note this code. Later you can see it in More › Passcode')}catch(e){fm('Could not make family. Check internet',true)}};
+ $l('famEye').onclick=()=>{famShow=!famShow;famDraw()};
  $l('famJoin').onclick=()=>{$l('famJ').hidden=false;$l('famIn').focus()};
  $l('famOk').onclick=async()=>{const c=($l('famIn').value||'').replace(/\D/g,'');if(c.length!==6){fm('Enter the 6-digit code',true);return}if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Checking…');try{if(await KS.join(c)){$l('famJ').hidden=true;famOn(c);fm('Joined. Family data will come in now')}else fm('No family with this code',true)}catch(e){fm('Could not check. Check internet',true)}};
  window.famDraw=famDraw;famDraw();
- window.lgOpen=open;open()}
+ window.lgOpen=()=>{delete S.set.sess;famShow=false;famDraw();save();open()};if(S.set.sess&&U().some(u=>u.n===S.set.sess&&u.pin)){who=S.set.sess}else open()}
 window.gkS=()=>S;window.gkSaved=()=>{try{S.set.who=S.set.who||[];S.e.forEach(x=>{if(x.by&&!S.set.who.includes(x.by))S.set.who.push(x.by)})}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(lock.hidden)render()};
 render();
 }
