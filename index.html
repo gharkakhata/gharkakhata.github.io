@@ -355,9 +355,9 @@ label{display:grid;gap:2px;font-size:14px;font-weight:600}
 <div class="lg-msg" id="lgMsg" role="status"></div><button class="lg-go" id="lgGo">Login</button></section>
 <section class="lg-card" id="lgFam"><div class="lg-lbl">Family (परिवार)</div>
 <div class="lg-fb" id="lgFb"><button id="famNew" class="lg-f1">+ New family</button><button id="famJoin" class="lg-f2">Join with code</button></div>
-<div class="lg-add" id="famJ" hidden><input id="famIn" inputmode="numeric" maxlength="6" placeholder="6-digit family code" aria-label="Family code"><button id="famOk" aria-label="Join">✓</button></div>
+<input id="famNm" class="lg-nm" placeholder="Your name" autocomplete="off" aria-label="Your name for family" hidden><div class="lg-add" id="famJ" hidden><input id="famIn" inputmode="numeric" maxlength="6" placeholder="6-digit family code" aria-label="Family code"><button id="famOk" aria-label="Join">✓</button></div>
 <div class="lg-code" id="famBox" hidden><span>आपका परिवार कोड</span><b id="famCode"></b><span>ये कोड मम्मी या घर के दूसरे लोगों के फ़ोन में डालें, सबका हिसाब जुड़ जाएगा</span><button id="famEye" class="lg-f2" style="min-height:40px;margin-top:6px">Show code</button></div>
-<div class="lg-mem" id="famMem" hidden></div><div class="lg-msg" id="famMsg" role="status"></div></section>
+<button id="famGo" class="lg-f1" hidden>Enter with family code</button><div class="lg-mem" id="famMem" hidden></div><div class="lg-msg" id="famMsg" role="status"></div></section>
 <p class="lg-ft" id="lgFt">Your account stays only on your phone</p></div></div>
 
 <script>
@@ -427,7 +427,7 @@ function tr(){if(S.set.lang!=='hi')return;const w=document.createTreeWalker(docu
 
 function tabs(){const b=(k,n,c,on)=>`<button data-${k} class="${c} ${on?'on':''}">${n}</button>`;
  const VN={today:'Today',cal:'Calendar',rep:'Report',items:'Item-wise',maid:'Maid salary',milk:'Milk',panch:'Panchang'};document.getElementById('ttl').textContent=view==='misc'?'More (Settings)':`${W()} · ${VN[view]}`;
- document.getElementById('tabs').innerHTML='<h4>Ghar Ka Khata</h4>'+b('mode="ex"','Expense','ex',mode==='ex')+b('mode="in"','Income','inc',mode==='in')+b('view="today"','Today','',view==='today')+b('view="cal"','Calendar','',view==='cal')+b('view="rep"','Report','',view==='rep')+b('view="items"','Item-wise','',view==='items')+b('view="panch"','Panchang','',view==='panch')+b('view="milk"','Milk','',view==='milk')+b('view="maid"','Maid salary','',view==='maid')+b('view="misc"','More (Settings)','',view==='misc')+`<button data-logout="1" class="lgout"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Logout${who?' ('+esc(who)+')':''}</button>`;
+ document.getElementById('tabs').innerHTML='<h4>Ghar Ka Khata</h4>'+(LIM()?b('view="today"','Daily expense','',view==='today')+b('view="milk"','Milk','',view==='milk')+b('view="maid"','Maid salary','',view==='maid')+b('view="panch"','Panchang','',view==='panch'):b('mode="ex"','Expense','ex',mode==='ex')+b('mode="in"','Income','inc',mode==='in')+b('view="today"','Today','',view==='today')+b('view="cal"','Calendar','',view==='cal')+b('view="rep"','Report','',view==='rep')+b('view="items"','Item-wise','',view==='items')+b('view="panch"','Panchang','',view==='panch')+b('view="milk"','Milk','',view==='milk')+b('view="maid"','Maid salary','',view==='maid')+b('view="misc"','More (Settings)','',view==='misc'))+`<button data-logout="1" class="lgout"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Logout${who?' ('+esc(who)+')':''}</button>`;
  document.getElementById('app').classList.toggle('in',mode==='in');
  const mt=month(mKey(ymd(cur)));document.getElementById('bd').textContent=view==='misc'?'':`Month: ${rs(mode==='ex'?mt.ex-(who?S.e.filter(x=>x.t==='ex'&&x.d.slice(0,7)===mKey(ymd(cur))&&x.by&&x.by!==who).reduce((a,x)=>a+(+x.amt||0),0):0):mt.inc)}`;
  const wb=document.getElementById('whoBtn');wb.hidden=!(view==='today'&&mode==='ex');wb.textContent=who+' ▾';if(wb.hidden)document.getElementById('whoPop').hidden=true}
@@ -641,14 +641,15 @@ function maid(){ft.innerHTML='';const st=S.set.staff=S.set.staff||[{id:uid(),n:'
 function items(){ft.innerHTML='';itM=itM||mKey(ymd(new Date()));const m=month(itM),[y,mm]=itM.split('-').map(Number);
  const g={};m.L.filter(x=>x.t==='ex').forEach(x=>{const k=x.det.trim().toLowerCase();const o=g[k]=g[k]||{n:x.det,a:0,c:0,q:{}};o.a+=x.amt;o.c++;const mq=String(x.qty||'').match(/([\d.]+)\s*([a-zA-Z\u0900-\u097F]*)/);if(mq){const u=mq[2]||'';o.q[u]=(o.q[u]||0)+parseFloat(mq[1])}});const L=Object.values(g).sort((a,b)=>b.a-a.a);
  v.innerHTML=head(y,MON[mm-1],'data-im="-1"','data-im="1"')+`<div class="lbl">Item-wise total<b class="ex">${rs(m.ex0)}</b></div>`+(L.map(o=>{const q=Object.entries(o.q).map(([u,n])=>`${+n.toFixed(2)} ${esc(u)}`).join(' + ');return `<div class="row" style="padding:8px 4px"><span>${esc(o.n)}<small style="display:block;color:var(--soft);font-size:12px">${o.c} time(s)${q?' · '+q:''}</small></span><b class="ex">${rs(o.a)}</b></div>`}).join('')||'<p class="hint">No expense</p>')+'<p class="hint">For milk, write the litres in the Qty box to see the month\'s total litres here</p>'}
-function render(){tabs();({today,cal,rep,misc,items,maid,milk,panch})[view]();tr()}
+const LIM=()=>/^c\d{6}$/.test(S.set.uid||'');
+function render(){if(LIM()){if(!['today','milk','maid','panch'].includes(view))view='today';mode='ex';if(S.set.sess)who=S.set.sess}tabs();({today,cal,rep,misc,items,maid,milk,panch})[view]();tr()}
 const msg=t=>{note=t;const p=document.getElementById('pn');if(p)p.innerHTML=t;tr()};
 const box=t=>`<div class="box" style="margin-top:12px">${t}</div>`;
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
 const showImg=id=>{const x=S.e.find(e=>e.id===id);if(!x?.img)return;document.getElementById('vimg').src=x.img;document.getElementById('view').hidden=false};
 
 document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('#lock'))return;const wp=document.getElementById('whoPop');if(!wp.hidden&&!e.target.closest('#whoPop,#whoBtn'))wp.hidden=true;const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.closest('.pj')&&PJ.click(b))return;
- if(b.id==='whoBtn'){wp.hidden=!wp.hidden;if(!wp.hidden)drawWho();return}
+ if(b.id==='whoBtn'){if(LIM())return;wp.hidden=!wp.hidden;if(!wp.hidden)drawWho();return}
  if(b.id==='whoAdd'){const n=(document.getElementById('whoNew').value||'').trim();if(n){S.set.who=S.set.who||[];if(!S.set.who.includes(n))S.set.who.push(n);S.set.users=S.set.users||[];if(!S.set.users.some(u=>u.n===n))S.set.users.push({n,pin:''});who=n;S.set.lastWho=n;save();wp.hidden=true;document.getElementById('whoBtn').textContent=who+' ▾'}return}
  if(e.target.dataset?.show){showImg(e.target.dataset.show);return}
  if(d.show){showImg(d.show)}
@@ -772,18 +773,21 @@ const lock=document.getElementById('lock');
   if(!window.KS){m('Internet needed to login. Check net and try again',true);return}
   m('Please wait…');$l('lgGo').disabled=true;
   try{const r=await KS.login(mob,pin,nm);
-   if(S.set.uid&&S.set.uid!==r.uid){try{localStorage.setItem(KEY+'_other_'+S.set.uid,JSON.stringify(S))}catch(e){}S.e=[];S.inv=[];S.bal={};S.notes={};['carry','mq','abs','msv','hideL','milk','staff','fam','syncIds','famPend'].forEach(k=>delete S.set[k]);S.set.who=[]}
+   if(S.set.uid&&!/^c\d{6}$/.test(S.set.uid)&&S.set.uid!==r.uid){try{localStorage.setItem(KEY+'_other_'+S.set.uid,JSON.stringify(S))}catch(e){}S.e=[];S.inv=[];S.bal={};S.notes={};['carry','mq','abs','msv','hideL','milk','staff','fam','syncIds','famPend'].forEach(k=>delete S.set[k]);S.set.who=[]}
    S.set.uid=r.uid;S.set.mob=mob;who=r.name;S.set.lastWho=who;S.set.sess=who;S.set.who=[...new Set([who,...(S.set.who||[])])];
    if(S.set.famPend&&S.set.fam)await KS.setFam(S.set.fam);else if(r.fam)S.set.fam=r.fam;else{S.set.fam=S.set.fam||('u'+r.uid);await KS.setFam(S.set.fam)}
    delete S.set.famPend;save();lock.hidden=true;$l('lgNm').value='';pin='';dots();famDraw();KS.start(S.set.fam).then(()=>KS.member(who));render()
   }catch(e){pin='';dots();m(e&&e.msg||'Login failed. Check internet',true)}finally{$l('lgGo').disabled=false}};
- let famShow=false;const famDraw=()=>{const c=/^\d{6}$/.test(S.set.fam||'')?S.set.fam:'';$l('lgFb').hidden=!!c;$l('famBox').hidden=!c;if(c){$l('famCode').textContent=famShow?c.slice(0,3)+' '+c.slice(3):'Family joined ✓';$l('famBox').classList.toggle('hid',!famShow);$l('famEye').textContent=famShow?'Hide code':'Show code'}$l('lgFt').textContent='Login on any phone with your number and PIN'};
+ let famShow=false;const famDraw=()=>{const c=/^\d{6}$/.test(S.set.fam||'')?S.set.fam:'';$l('lgFb').hidden=!!c;$l('famBox').hidden=!c;if(c){$l('famCode').textContent=famShow?c.slice(0,3)+' '+c.slice(3):'Family joined ✓';$l('famBox').classList.toggle('hid',!famShow);$l('famEye').textContent=famShow?'Hide code':'Show code'}const off=!S.set.sess;$l('famGo').hidden=!(c&&off);$l('famNm').hidden=!(off&&(c||!$l('famJ').hidden));if(!$l('famNm').value&&S.set.lastWho)$l('famNm').value=S.set.lastWho;$l('lgFt').textContent='Login on any phone with your number and PIN'};
  const fm=(t,e)=>{$l('famMsg').textContent=t;$l('famMsg').classList.toggle('err',!!e)};
  const famOn=c=>{S.set.fam=c;if(!S.set.sess)S.set.famPend=1;save();famDraw();if(window.KS&&S.set.sess){KS.setFam(c);KS.start(c).then(()=>KS.member(who))}};
  $l('famNew').onclick=async()=>{if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Making family…');try{famShow=true;famOn(await KS.create());fm('Family made. Note this code. Later you can see it in More › Passcode')}catch(e){fm('Could not make family. Check internet',true)}};
  $l('famEye').onclick=()=>{famShow=!famShow;famDraw()};
- $l('famJoin').onclick=()=>{$l('famJ').hidden=false;$l('famIn').focus()};
- $l('famOk').onclick=async()=>{const c=($l('famIn').value||'').replace(/\D/g,'');if(c.length!==6){fm('Enter the 6-digit code',true);return}if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Checking…');try{if(await KS.join(c)){$l('famJ').hidden=true;famOn(c);fm('Joined. Family data will come in now')}else fm('No family with this code',true)}catch(e){fm('Could not check. Check internet',true)}};
+ const famEnter=c=>{const n=$l('famNm').value.trim();if(!n){fm('Type your name first',true);$l('famNm').hidden=false;$l('famNm').focus();return false}
+  S.set.fam=c;S.set.uid='c'+c;delete S.set.famPend;who=n;S.set.lastWho=n;S.set.sess=n;S.set.who=[...new Set([n,...(S.set.who||[])])];save();famDraw();lock.hidden=true;if(window.KS)KS.start(c).then(()=>KS.member(n));render();return true};
+ $l('famGo').onclick=()=>{famEnter(S.set.fam)};
+ $l('famJoin').onclick=()=>{$l('famJ').hidden=false;$l('famNm').hidden=false;$l('famNm').focus()};
+ $l('famOk').onclick=async()=>{const c=($l('famIn').value||'').replace(/\D/g,'');if(c.length!==6){fm('Enter the 6-digit code',true);return}if(!window.KS){fm('Internet needed. Check net and try again',true);return}fm('Checking…');try{if(await KS.join(c)){if(!S.set.sess){if(famEnter(c))$l('famJ').hidden=true}else{$l('famJ').hidden=true;famOn(c);fm('Joined. Family data will come in now')}}else fm('No family with this code',true)}catch(e){fm('Could not check. Check internet',true)}};
  window.famMemDraw=L=>{const e=$l('famMem');if(!/^\d{6}$/.test(S.set.fam||'')||!L||!L.length){e.hidden=true;return}e.hidden=false;e.innerHTML=`Family members: <b>${L.length}</b><br>`+L.map(esc).join(', ')};
  window.famDraw=famDraw;famDraw();
  window.lgOpen=()=>{delete S.set.sess;famShow=false;famDraw();save();try{window.KS&&KS.logout()}catch(e){}open()};if(S.set.sess&&S.set.uid){who=S.set.sess}else open()}
