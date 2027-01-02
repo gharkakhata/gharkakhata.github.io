@@ -903,7 +903,10 @@ const ready=new Promise(r=>A.onAuthStateChanged(auth,u=>{if(u)r(u);else A.signIn
 const st=o=>JSON.stringify(Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}));
 const clean=x=>{const o={};for(const k in x)if(k!=='img'&&x[k]!==undefined)o[k]=x[k];o.id=String(x.id);return o};
 let unsub=null,unsub2=null,unsub3=null,last=new Map(),fam=null,first=false,first2=false,lastSh='';
-const SK=['milk','mq','staff','abs'];const shOf=S=>{const o={};SK.forEach(k=>{if(S.set[k]!==undefined)o[k]=S.set[k]});return JSON.stringify(o)};
+const NOSYNC=new Set(['uid','sess','mob','applock','coin','lastWho','syncIds','famPend','fam','users','pin','who','theme','lang']);
+const shOf=S=>{const o={set:{}};Object.keys(S.set).sort().forEach(k=>{if(!NOSYNC.has(k)&&S.set[k]!==undefined)o.set[k]=S.set[k]});o.inv=S.inv||[];o.bal=S.bal||{};o.notes=S.notes||{};return JSON.stringify(o)};
+const shApply=(S,o)=>{if(o.set){Object.keys(o.set).forEach(k=>{if(!NOSYNC.has(k))S.set[k]=o.set[k]})}else{['milk','mq','staff','abs'].forEach(k=>{if(o[k]!==undefined)S.set[k]=o[k]})}if(o.inv)S.inv=o.inv;if(o.bal)S.bal=o.bal;if(o.notes)S.notes=o.notes};
+const imgSent=new Set(),imgCache=new Map();
 const KS={
  async create(){await ready;let c;for(let i=0;i<6;i++){c=String(Math.floor(100000+Math.random()*900000));if(!(await F.getDoc(F.doc(db,'fam',c))).exists())break}await F.setDoc(F.doc(db,'fam',c),{at:Date.now()});return c},
  async join(c){await ready;return (await F.getDoc(F.doc(db,'fam',c))).exists()},
@@ -920,22 +923,23 @@ const KS={
  async setFam(c){await ready;const u=auth.currentUser;if(u&&!u.isAnonymous)await F.setDoc(F.doc(db,'users',u.uid),{fam:c},{merge:true}).catch(e=>console.warn(e))},
  async logout(){try{await A.signOut(auth)}catch(e){}},
  async member(n){await ready;if(fam)F.setDoc(F.doc(db,'fam',fam,'m',n.replace(/\//g,'-')),{n,at:Date.now()}).catch(e=>console.warn(e))},
- async start(c){await ready;if(unsub)unsub();if(unsub2)unsub2();if(unsub3)unsub3();const mem=new Map();
+ async start(c){await ready;if(unsub)unsub();if(unsub2)unsub2();if(unsub3)unsub3();if(window.__unImg)window.__unImg();imgSent.clear();
+  window.__unImg=F.onSnapshot(F.collection(db,'fam',c,'img'),snap=>{const S=window.gkS();let ch=false;snap.docChanges().forEach(d=>{if(d.type==='removed')return;imgSent.add(d.doc.id);const x=S.e.find(e=>String(e.id)===d.doc.id);const im=d.doc.data().img;if(im)imgCache.set(d.doc.id,im);if(x&&im&&x.img!==im){x.img=im;ch=true}});if(ch)window.gkSaved()},e=>console.warn('img',e));const mem=new Map();
   unsub3=F.onSnapshot(F.collection(db,'fam',c,'m'),snap=>{snap.docChanges().forEach(d=>{if(d.type==='removed')mem.delete(d.doc.id);else mem.set(d.doc.id,d.doc.data().n)});window.famMemDraw&&window.famMemDraw([...mem.values()])},e=>console.warn('mem',e));fam=c;last=new Map();first=false;first2=false;lastSh='';
   unsub2=F.onSnapshot(F.collection(db,'fam',c,'s'),snap=>{const S=window.gkS();let ch=false;
-   snap.docChanges().forEach(d=>{if(d.doc.id!=='shared'||d.type==='removed')return;const v=d.doc.data();const j=v&&v.j;if(j&&j!==shOf(S)){const o=JSON.parse(j);SK.forEach(k=>{if(o[k]!==undefined)S.set[k]=o[k]});ch=true}lastSh=j||''});
+   snap.docChanges().forEach(d=>{if(d.doc.id!=='shared'||d.type==='removed')return;const v=d.doc.data();const j=v&&v.j;if(j&&j!==shOf(S)){shApply(S,JSON.parse(j));ch=true}lastSh=j||''});
    if(!first2){first2=true;KS.sync()}
    if(ch)window.gkSaved()},e=>console.warn('sync2',e));
   unsub=F.onSnapshot(F.collection(db,'fam',c,'e'),snap=>{const S=window.gkS();let ch=false;
    snap.docChanges().forEach(d=>{const id=d.doc.id;
     if(d.type==='removed'){last.delete(id);if(S.e.some(x=>String(x.id)===id)){S.e=S.e.filter(x=>String(x.id)!==id);ch=true}return}
     const v=d.doc.data(),sv=st(v);last.set(id,sv);const i=S.e.findIndex(x=>String(x.id)===id);
-    if(i<0||st(clean(S.e[i]))!==sv){const nv={...v};if(i>=0&&S.e[i].img)nv.img=S.e[i].img;if(i>=0)S.e[i]=nv;else S.e.push(nv);ch=true}});
+    if(i<0||st(clean(S.e[i]))!==sv){const nv={...v};if(i>=0&&S.e[i].img)nv.img=S.e[i].img;else if(imgCache.has(id))nv.img=imgCache.get(id);if(i>=0)S.e[i]=nv;else S.e.push(nv);ch=true}});
    if(!first){first=true;const had=new Set(S.set.syncIds||[]),n0=S.e.length;S.e=S.e.filter(x=>!(had.has(String(x.id))&&!last.has(String(x.id))));if(S.e.length!==n0)ch=true;KS.sync()}
    S.set.syncIds=[...last.keys()];
    if(ch)window.gkSaved()},e=>console.warn('sync',e))},
- sync(){const S=window.gkS();if(!fam||S.set.fam!==fam){if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}fam=null;return}if(first2){const j=shOf(S);if(j!==lastSh&&j!=='{}'){lastSh=j;F.setDoc(F.doc(db,'fam',fam,'s','shared'),{j}).catch(e=>console.warn(e))}}if(!first)return;const now=new Set();
-  S.e.forEach(x=>{const o=clean(x),id=o.id,so=st(o);now.add(id);if(last.get(id)!==so){last.set(id,so);F.setDoc(F.doc(db,'fam',fam,'e',id),o).catch(e=>console.warn(e))}});
+ sync(){const S=window.gkS();if(!fam||S.set.fam!==fam){if(unsub){unsub();unsub=null}if(unsub2){unsub2();unsub2=null}fam=null;return}if(first2){const j=shOf(S);if(j!==lastSh&&j.length<900000){lastSh=j;F.setDoc(F.doc(db,'fam',fam,'s','shared'),{j}).catch(e=>console.warn(e))}}if(!first)return;const now=new Set();
+  S.e.forEach(x=>{const o=clean(x),id=o.id,so=st(o);now.add(id);if(x.img&&!imgSent.has(id)&&x.img.length<900000){imgSent.add(id);F.setDoc(F.doc(db,'fam',fam,'img',id),{img:x.img}).catch(e=>{imgSent.delete(id);console.warn(e)})}if(last.get(id)!==so){last.set(id,so);F.setDoc(F.doc(db,'fam',fam,'e',id),o).catch(e=>console.warn(e))}});
   [...last.keys()].forEach(id=>{if(!now.has(id)){last.delete(id);F.deleteDoc(F.doc(db,'fam',fam,'e',id)).catch(e=>console.warn(e))}});S.set.syncIds=[...last.keys()]}
 };
 window.KS=KS;const S0=window.gkS&&window.gkS();if(S0&&S0.set.fam){KS.start(S0.set.fam).then(()=>{if(S0.set.sess)KS.member(S0.set.sess)})}
